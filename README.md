@@ -272,11 +272,6 @@ python -m agent "Add request validation and consistent error responses." --repo 
 
 ---
 
-## Demo recording
-
-📹 **[2-minute demo](TODO: PASTE_YOUR_GOOGLE_DRIVE_LINK_HERE)**
-
----
 
 ## Target repository result
 
