@@ -1,0 +1,22 @@
+[project]
+name = "notes-coding-agent"
+version = "1.0.0"
+description = "An AI coding agent that implements product requests in existing codebases"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.2.60",
+    "langchain-core>=0.3.30",
+    "langchain-openai>=0.2.14",
+    "pydantic>=2.9",
+    "python-dotenv>=1.0.1",
+]
+
+[project.scripts]
+agent = "agent.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["agent"]
