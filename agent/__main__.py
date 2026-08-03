@@ -30,10 +30,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("request", help="The product request, in plain English.")
     parser.add_argument(
-        "--repo", required=True, help="Path to the target repository checkout."
+        "--repo", required=True, help="Path to target repository OR a GitHub URL to clone."
     )
     parser.add_argument(
-        "--model", default=None, help="Override the OpenRouter model slug."
+        "--clone", default=None, help="Git URL to clone if --repo path does not exist."
+    )
+    parser.add_argument(
+        "--model", default=None, help="Override the model slug."
     )
     args = parser.parse_args(argv)
 
@@ -43,7 +46,23 @@ def main(argv: list[str] | None = None) -> int:
         print(console.red(str(exc)))
         return 2
 
-    repo = Path(args.repo).expanduser().resolve()
+    repo_input = args.repo.strip()
+    if repo_input.startswith(("http://", "https://", "git@")) or repo_input.endswith(".git"):
+        clone_url = repo_input
+        repo_name = repo_input.rstrip("/").split("/")[-1].removesuffix(".git")
+        repo_path = (Path("..") / repo_name).resolve()
+        if not repo_path.exists():
+            print(console.bold(f"\nCloning {clone_url} to {repo_path}..."))
+            import subprocess
+            subprocess.run(["git", "clone", clone_url, str(repo_path)], check=True)
+        repo = repo_path
+    else:
+        repo = Path(repo_input).expanduser().resolve()
+        if not repo.exists():
+            clone_url = args.clone or "https://github.com/callicoder/node-easy-notes-app.git"
+            print(console.bold(f"\nTarget path {repo} does not exist. Cloning {clone_url}..."))
+            import subprocess
+            subprocess.run(["git", "clone", clone_url, str(repo)], check=True)
 
     print(console.bold("\nAI Coding Agent"))
     print(console.dim(f"  repo    {repo}"))
